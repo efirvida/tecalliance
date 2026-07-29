@@ -1,6 +1,28 @@
 """Pydantic v2 models for the TecdocToCat Pegasus 3.0 JSON API."""
 
-from tecdoc_client.models.article import ArticlePrice, ArticleRecord, ArticleSummary
+from tecdoc_client.models.article import (
+    AccessoryListRecord,
+    ArticleCriteria,
+    ArticleDocument,
+    ArticleImage,
+    ArticleLinkage,
+    ArticlePrice,
+    ArticleRecord,
+    ArticleRef,
+    ArticleSearchResult,
+    ArticleState,
+    ArticleStatus,
+    ArticleSummary,
+    ArticleText,
+    EANumber,
+    GenericArticleRef,
+    MiscArticleDataRecord,
+    OENumber,
+    PartsListRecord,
+    SearchQueryMatch,
+    TradeNumber,
+    UsageNumber,
+)
 from tecdoc_client.models.catalog import AssemblyGroupNode, GenericArticle, ShortCut
 from tecdoc_client.models.reference import (
     Brand,
@@ -17,19 +39,37 @@ from tecdoc_client.models.vehicle import (
 )
 
 __all__ = [
+    "AccessoryListRecord",
+    "ArticleCriteria",
+    "ArticleDocument",
+    "ArticleImage",
+    "ArticleLinkage",
     "ArticlePrice",
     "ArticleRecord",
+    "ArticleRef",
+    "ArticleSearchResult",
+    "ArticleState",
+    "ArticleStatus",
     "ArticleSummary",
+    "ArticleText",
     "AssemblyGroupNode",
     "Brand",
     "Country",
+    "EANumber",
     "GenericArticle",
+    "GenericArticleRef",
     "Language",
     "LinkageTargetDetails",
     "LinkageTargetResult",
     "Manufacturer",
+    "MiscArticleDataRecord",
     "ModelSeries",
+    "OENumber",
+    "PartsListRecord",
+    "SearchQueryMatch",
     "ShortCut",
+    "TradeNumber",
+    "UsageNumber",
     "VehicleSearchCriteria",
     "Version",
 ]

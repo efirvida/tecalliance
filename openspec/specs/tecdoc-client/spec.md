@@ -162,12 +162,13 @@ Typed Pydantic v2 models for all API request parameters and response entities ac
 | RQ-3.1 | All model fields MUST be `Optional[...]` unless the XSD marks them as required (`minOccurs > 0`). |
 | RQ-3.2 | Models MUST use `model_config = ConfigDict(populate_by_name=True)` and `Field(alias="camelCaseName")` to map Python `snake_case` attributes to API `camelCase` JSON keys. |
 | RQ-3.3 | `LinkageTargetDetails` MUST include all 40+ fields from the XSD (lines 607-997): common fields, vehicle/PC fields, engine fields, CV fields, axle fields. |
-| RQ-3.4 | `ArticleRecord` MUST include all fields from XSD lines 1591-1688: `article_number`, `mfr_id`, `mfr_name`, `misc`, `generic_articles`, `article_text`, `gtins`, `trade_numbers_details`, `oem_numbers`, `replaces_articles`, `replaced_by_articles`, `article_criteria`, `linkages`, `parts_list`, `accessory_list`, `pdfs`, `images`, `comparable_numbers`, `links`, `prices`, `search_query_matches`. |
-| RQ-3.5 | Nested record types (`ArticleRefRecord`, `CriteriaRecord`, `GenericArticleRecord`, `PriceRecord`, `ImageRecord`, `PDFRecord`, `TradeNumberDetailsRecord`, `AccessoryListRecord`, `PartsListRecord`, `ArticleLinkageRecord`, `ArticleTextRecord`, `MiscArticleDataRecord`, `LinkRecord`, `SearchQueryMatch`) MUST each be separate Pydantic models. |
+| RQ-3.4 | `ArticleRecord` MUST include all fields from XSD lines 1591-1688: `article_number`, `mfr_id`, `mfr_name`, `misc`, `generic_articles`, `article_text`, `gtins`, `trade_numbers_details`, `oem_numbers`, `replaces_articles`, `replaced_by_articles`, `article_criteria`, `linkages`, `parts_list`, `accessory_list`, `pdfs`, `images`, `comparable_numbers`, `links`, `prices`, `search_query_matches`, `usage_numbers`, `ean_numbers`, `documents`, `has_oe_number`, `has_documents`, `has_prices`, `has_usage_number`. All nested array fields MUST reference their dedicated nested model type (e.g. `prices: list[ArticlePrice] | None`, `oem_numbers: list[OENumber] | None`). |
+| RQ-3.5 | The following nested record types MUST each be a separate Pydantic model with `populate_by_name=True`, `extra="allow"`, and all fields `Optional` with `Field(alias="camelCase")`: `ArticlePrice`, `ArticleDocument`, `OENumber`, `UsageNumber`, `ArticleRef`, `EANumber`, `ArticleCriteria`, `ArticleLinkage`, `PartsListRecord`, `AccessoryListRecord`, `TradeNumber`, `ArticleText`, `GenericArticleRef`, `SearchQueryMatch`, `MiscArticleDataRecord`. |
 | RQ-3.6 | Reference models MUST include: `Manufacturer` (manuId, manuName), `ModelSeries` (modelId, modelname, yearOfConstrFrom, yearOfConstrTo), `Brand` (dataSupplierId, mfrId, mfrName, addressDetails, dataSupplierStatus), `Language` (code, description), `Country` (code, description). |
 | RQ-3.7 | Catalog models MUST include: `AssemblyGroupNode`, `ShortCut` (shortCutId, shortCutName), `GenericArticle` (genericArticleId, genericArticleDescription, assemblyGroupNodeId, assemblyGroupName). |
 | RQ-3.8 | All models MUST serialize cleanly with `model_dump(by_alias=True, exclude_none=True)`. |
 | RQ-3.9 | Models MUST preserve unknown fields gracefully (`extra="allow"`) to tolerate API additions without data loss. |
+| RQ-3.10 | An `ArticleIncludeFlag` StrEnum MUST be defined in `enums.py` with 40+ members mapping Python names to API camelCase flag strings (e.g. `INCLUDE_PRICES = "includePrices"`, `INCLUDE_DOCUMENTS = "includeDocuments"`, `INCLUDE_OE_NUMBERS = "includeOENumbers"`). |
 
 ### Scenarios
 
@@ -180,10 +181,25 @@ Typed Pydantic v2 models for all API request parameters and response entities ac
 
 #### Scenario: Parse ArticleRecord with nested arrays
 
-**Given** a JSON response with `articleNumber`, `mfrName`, and nested `oemNumbers: [{"refNumber": "12345"}]`
+**Given** a JSON response with `articleNumber`, `mfrName`, and nested `oemNumbers: [{"refNumber": "12345"}]`, `prices: [{"price": 29.99, "currency": "EUR"}]`, `documents: [{"documentType": "TDS", "url": "https://..."}]`
 **When** parsed into `ArticleRecord`
 **Then** `article_record.article_number == "12345"` (alias mapping)
-**And** `article_record.oem_numbers[0].ref_number == "12345"` (nested model parsed)
+**And** `article_record.oem_numbers[0].ref_number == "12345"` (nested `OENumber` model)
+**And** `article_record.prices[0].price == 29.99` (nested `ArticlePrice` model)
+**And** `article_record.documents[0].document_type == "TDS"` (nested `ArticleDocument` model)
+
+#### Scenario: Parse ArticleRecord with all optional nested types absent
+
+**Given** a JSON response with only `articleNumber` and `mfrName` (no nested arrays)
+**When** parsed into `ArticleRecord`
+**Then** all nested list fields are `None`
+**And** `article_record.article_number` and `article_record.mfr_name` are populated
+
+#### Scenario: Unknown fields in nested models are tolerated
+
+**Given** the API returns a new field `futureNestedField` inside `prices`
+**When** the response is parsed
+**Then** parsing succeeds without error (`extra="allow"` on all nested models)
 
 #### Scenario: Round-trip serialization excludes None fields
 
@@ -198,6 +214,31 @@ Typed Pydantic v2 models for all API request parameters and response entities ac
 **When** the response is parsed into the Pydantic model
 **Then** parsing succeeds without error
 **And** `futureField` is silently ignored
+
+#### Scenario: All nested models parse from real API fixture
+
+**Given** a JSON fixture containing all nested array types populated
+**When** parsed into `ArticleRecord`
+**Then** each nested list is correctly typed (e.g. `list[ArticleCriteria]`, `list[ArticleLinkage]`)
+**And** no validation errors occur
+
+#### Scenario: Round-trip serialization of nested models
+
+**Given** an `ArticleCriteria` with `criteria_name="Diameter"`, `criteria_value="200"`, `criteria_unit="mm"`
+**When** serialized with `model_dump(by_alias=True, exclude_none=True)`
+**Then** output is `{"criteriaName": "Diameter", "criteriaValue": "200", "criteriaUnit": "mm"}`
+
+#### Scenario: Enum value serializes to API flag name
+
+**Given** `flag = ArticleIncludeFlag.INCLUDE_PRICES`
+**When** `flag.value` is accessed
+**Then** the value is `"includePrices"`
+
+#### Scenario: All 40+ flags are defined
+
+**Given** the `ArticleIncludeFlag` enum
+**When** `len(ArticleIncludeFlag)` is evaluated
+**Then** the result is ≥ 40
 
 #### Scenario: camelCase alias maps to snake_case attribute
 
@@ -388,3 +429,127 @@ Phase 1 surfaces pagination metadata (`total_matching_articles`, `max_allowed_pa
 ### Sync/Async Parity
 
 Every service method MUST have both a sync and async variant. The recommended pattern is a shared `_base_service.py` with internal methods that accept an `httpx` transport, plus `VehicleService` (sync) and `AsyncVehicleService` (async) wrappers. Alternatively, a single service class with methods that detect the transport type.
+
+---
+
+## Capability 6: article-search
+
+### Purpose
+
+Six article search operations covering flagship search, vehicle-linked articles, direct lookup, parts lists, accessories, and linkage targets. All operations return typed `ArticleRecord` (or related) models and support both sync and async clients.
+
+### Requirements
+
+| ID | Requirement |
+|----|-------------|
+| RQ-6.1 | `get_articles` MUST call the `getArticles` API operation and return a list of `ArticleRecord` models. |
+| RQ-6.2 | `get_articles` MUST accept 40+ boolean include flags via an `ArticleIncludeFlag` StrEnum (e.g. `INCLUDE_PRICES`, `INCLUDE_DOCUMENTS`, `INCLUDE_OE_NUMBERS`, `INCLUDE_CRITERIA`, `INCLUDE_LINKAGES`, `INCLUDE_PARTS_LIST`, `INCLUDE_ACCESSORY_LIST`). |
+| RQ-6.3 | `get_articles` MUST support multiple search criteria: `article_number`, `mfr_id`, `generic_article_id`, `number_type`, `search_exact`, `brand_id`, and `lang`. |
+| RQ-6.4 | `get_articles` MUST support pagination (`page`, `per_page`) and return `total_matching_articles` and `max_allowed_page` from the Pattern B response envelope. |
+| RQ-6.5 | `get_articles` MUST use `_request_raw` to access pagination metadata alongside the normalized article array. |
+| RQ-6.6 | `get_assigned_articles_by_ids6` MUST call `getAssignedArticlesByIds6` and accept `car_id` + `article_id` pairs wrapped via `build_array_param`. |
+| RQ-6.7 | `get_assigned_articles_by_ids6` MUST support two modes: `overview` (basic fields) and `detail` (full nested data via include flags). |
+| RQ-6.8 | `get_assigned_articles_by_ids6` MUST accept an `include_flags` parameter (list of `ArticleIncludeFlag`) that is serialized as individual boolean keys in the request. |
+| RQ-6.9 | `get_direct_articles_by_ids6` MUST call `getDirectArticlesByIds6` with a list of article IDs. |
+| RQ-6.10 | `get_direct_articles_by_ids6` MUST auto-split input lists exceeding 25 IDs into multiple sequential API calls and concatenate results. |
+| RQ-6.11 | `get_direct_articles_by_ids6` MUST accept `include_flags` (list of `ArticleIncludeFlag`) and serialize them identically to RQ-6.8. |
+| RQ-6.12 | `get_article_part_list` MUST call `getArticlePartList` with `article_id` and `article_link_id` and return a list of `PartsListRecord` models. |
+| RQ-6.13 | `get_article_accessory_list4` MUST call `getArticleAccessoryList4` with `article_id` and `article_link_id` and return a list of `AccessoryListRecord` models. |
+| RQ-6.14 | `get_article_linked_all_linking_target3` MUST call `getArticleLinkedAllLinkingTarget3` and return a list of `LinkageTargetDetails` models with pagination support. |
+| RQ-6.15 | `get_article_linked_all_linking_target4` MUST call `getArticleLinkedAllLinkingTarget4` (extended variant) with the same signature and return type as RQ-6.14. |
+| RQ-6.16 | All six operations MUST be available on both `ArticleService` (sync) and `AsyncArticleService` (async). |
+| RQ-6.17 | The existing `search_articles` stub MUST remain unchanged and continue to work. |
+| RQ-6.18 | `ArticleIncludeFlag` MUST be a StrEnum with 40+ members matching the API's boolean flag names (e.g. `"includePrices"`, `"includeDocuments"`). |
+
+### Scenarios
+
+#### Scenario: getArticles with overview flags
+
+**Given** a mock server returns `{"articles": [{...}], "totalMatchingArticles": 100, "maxAllowedPage": 10, "status": 200}`
+**When** `get_articles(article_number="ABC", include_flags=[ArticleIncludeFlag.INCLUDE_PRICES])` is called with `page=1, per_page=20`
+**Then** the request body includes `"includePrices": true` and `"page": 1, "perPage": 20`
+**And** the result is a list of `ArticleRecord` with `total_matching_articles == 100` and `max_allowed_page == 10`
+
+#### Scenario: getArticles with detail flags returns nested data
+
+**Given** a mock server returns articles with nested `prices`, `documents`, `oeNumbers` arrays
+**When** `get_articles` is called with `INCLUDE_PRICES`, `INCLUDE_DOCUMENTS`, `INCLUDE_OE_NUMBERS`
+**Then** each `ArticleRecord` has populated `prices`, `documents`, and `oe_numbers` lists
+**And** nested items are parsed into their respective models (`ArticlePrice`, `ArticleDocument`, `OENumber`)
+
+#### Scenario: getAssignedArticlesByIds6 in overview mode
+
+**Given** `pairs = [(car_id=100, article_id=200)]`
+**When** `get_assigned_articles_by_ids6(pairs, mode="overview")` is called
+**Then** the request body contains `"articleIdPairs": {"array": [{"carId": 100, "articleId": 200}]}`
+**And** the result is a list of `ArticleRecord` with basic fields only
+
+#### Scenario: getAssignedArticlesByIds6 in detail mode with include flags
+
+**Given** `pairs = [(car_id=100, article_id=200)]` and `include_flags=[INCLUDE_CRITERIA, INCLUDE_LINKAGES]`
+**When** `get_assigned_articles_by_ids6(pairs, mode="detail", include_flags=...)` is called
+**Then** the request body includes `"includeCriteria": true, "includeLinkages": true`
+**And** the result contains nested `criteria` and `linkages` data
+
+#### Scenario: getDirectArticlesByIds6 with ≤25 IDs
+
+**Given** `article_ids = [1, 2, 3, ..., 25]` (exactly 25)
+**When** `get_direct_articles_by_ids6(article_ids)` is called
+**Then** exactly one API call is made
+**And** the request body contains `"articleIds": {"array": [1, 2, ..., 25]}`
+
+#### Scenario: getDirectArticlesByIds6 auto-splits >25 IDs
+
+**Given** `article_ids = list(range(1, 51))` (50 IDs)
+**When** `get_direct_articles_by_ids6(article_ids)` is called
+**Then** two API calls are made: first with IDs 1-25, second with IDs 26-50
+**And** the returned list is the concatenation of both responses
+
+#### Scenario: getDirectArticlesByIds6 boundary — 26 IDs
+
+**Given** `article_ids = list(range(1, 27))` (26 IDs)
+**When** `get_direct_articles_by_ids6(article_ids)` is called
+**Then** two API calls are made: first with 25 IDs, second with 1 ID
+**And** the total result count is 26 (or fewer if some are not found)
+
+#### Scenario: getArticlePartList returns assembly components
+
+**Given** a mock server returns `{"data": {"array": [{"partId": 1, "partName": "Bolt"}]}}`
+**When** `get_article_part_list(article_id=100, article_link_id=200)` is called
+**Then** the request body contains `"articleId": 100, "articleLinkId": 200`
+**And** the result is a list of `PartsListRecord` models
+
+#### Scenario: getArticleAccessoryList4 returns accessories
+
+**Given** a mock server returns accessory data with `accessoryId`, `accessoryName`, `accessoryNumber`
+**When** `get_article_accessory_list4(article_id=100, article_link_id=200)` is called
+**Then** the result is a list of `AccessoryListRecord` models
+
+#### Scenario: getArticleLinkedAllLinkingTarget3 with pagination
+
+**Given** a mock server returns linkage targets with `totalMatchingArticles: 50`
+**When** `get_article_linked_all_linking_target3(article_id=100, page=2, per_page=10)` is called
+**Then** the request includes `"page": 2, "perPage": 10`
+**And** the result includes pagination metadata
+
+#### Scenario: Empty result returns empty list
+
+**Given** the API returns an empty array for any article search operation
+**When** the operation is called
+**Then** the result is `[]` (not `None`)
+
+#### Scenario: Existing search_articles stub unchanged
+
+**Given** the Phase 1 `search_articles` method exists
+**When** `search_articles(article_number="XYZ")` is called
+**Then** it still calls `getArticleDirectSearchAllNumbersWithState` and returns `list[ArticleSummary]`
+**And** no existing behavior is broken
+
+### Acceptance Criteria
+
+- [ ] `get_articles` returns typed `ArticleRecord` with correct pagination metadata
+- [ ] `get_assigned_articles_by_ids6` handles both overview and detail mode
+- [ ] `get_direct_articles_by_ids6` auto-chunks >25 IDs transparently
+- [ ] `ArticleIncludeFlag` has 40+ StrEnum members mapping to API flag names
+- [ ] All 6 operations work on both sync and async clients
+- [ ] Existing `search_articles` stub continues to work unchanged

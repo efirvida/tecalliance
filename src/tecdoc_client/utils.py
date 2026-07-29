@@ -47,6 +47,19 @@ def normalize_response(response: dict[str, Any]) -> list[dict[str, Any]]:
     raise TecdocAPIError(msg)
 
 
+def split_batch(values: list[Any], chunk_size: int = 25) -> list[list[Any]]:
+    """Split a list into fixed-size chunks.
+
+    Args:
+        values: The list to split.
+        chunk_size: Maximum size of each chunk (default: 25).
+
+    Returns:
+        List of sub-lists, each at most *chunk_size* long.
+    """
+    return [values[i : i + chunk_size] for i in range(0, len(values), chunk_size)]
+
+
 def build_array_param(values: list[Any]) -> dict[str, list[Any]]:
     """Wrap a list in the ``{"array": [...]}`` format expected by the API for list parameters.
 
