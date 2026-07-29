@@ -27,6 +27,44 @@ _AUTH_ERROR_STATUSES = (_HTTP_STATUS_UNAUTHORIZED, _HTTP_STATUS_FORBIDDEN)
 _KEY_PREFIX_LENGTH = 8
 
 
+def _handle_body_status(data: dict[str, Any], method_name: str) -> None:
+    """Check the body-level status field and raise on non-200.
+
+    The TecdocToCat API always returns HTTP 200 and signals errors
+    via the body's ``status`` field:
+
+    - ``401`` / ``403`` → :class:`TecdocAuthError`
+    - Other non-200   → :class:`TecdocAPIError`
+
+    Args:
+        data: Parsed JSON response body.
+        method_name: The API operation name (for error context).
+
+    Raises:
+        TecdocAuthError: On body-level 401/403.
+        TecdocAPIError: On other non-200 body status.
+    """
+    body_status = data.get("status")
+    if body_status is None or body_status == _HTTP_STATUS_OK:
+        return
+
+    status_text = data.get("statusText", "") or data.get("error", "")
+
+    # Body-level 401/403 → auth error (these are the common case)
+    if body_status in _AUTH_ERROR_STATUSES:
+        raise TecdocAuthError(
+            f"Authentication failed for '{method_name}': {status_text}"
+            if status_text
+            else f"Authentication failed for '{method_name}' (status {body_status})",
+        )
+
+    # Other non-200 → general API error
+    raise TecdocAPIError(
+        f"'{method_name}' returned status {body_status}"
+        + (f": {status_text}" if status_text else ""),
+    )
+
+
 class BaseService:
     """Synchronous HTTP transport with X-API-Key auth, retry, and envelope normalization.
 
@@ -144,21 +182,13 @@ class BaseService:
                 f"Failed to parse JSON response (HTTP {response.status_code})",
             ) from exc
 
-        # Check body-level status field
-        body_status = data.get("status")
-        if body_status is not None and body_status != _HTTP_STATUS_OK:
-            status_text = data.get("statusText", "")
-            msg = (
-                f"API error: {status_text}"
-                if status_text
-                else f"API returned status {body_status}"
-            )
-            raise TecdocAPIError(msg)
+        # Check body-level status (API always returns HTTP 200)
+        _handle_body_status(data, method_name)
 
         # Handle unexpected 4xx that made it through
         if response.status_code >= _HTTP_STATUS_BAD_REQUEST:
             raise TecdocAPIError(
-                f"HTTP {response.status_code}: {response.text[:500]}",
+                f"HTTP {response.status_code} for '{method_name}': {response.text[:500]}",
             )
 
         return normalize_response(data)
@@ -216,19 +246,11 @@ class BaseService:
                 f"Failed to parse JSON response (HTTP {response.status_code})",
             ) from exc
 
-        body_status = data.get("status")
-        if body_status is not None and body_status != _HTTP_STATUS_OK:
-            status_text = data.get("statusText", "")
-            msg = (
-                f"API error: {status_text}"
-                if status_text
-                else f"API returned status {body_status}"
-            )
-            raise TecdocAPIError(msg)
+        _handle_body_status(data, method_name)
 
         if response.status_code >= _HTTP_STATUS_BAD_REQUEST:
             raise TecdocAPIError(
-                f"HTTP {response.status_code}: {response.text[:500]}",
+                f"HTTP {response.status_code} for '{method_name}': {response.text[:500]}",
             )
 
         return normalize_response(data), data
@@ -375,19 +397,11 @@ class AsyncBaseService:
                 f"Failed to parse JSON response (HTTP {response.status_code})",
             ) from exc
 
-        body_status = data.get("status")
-        if body_status is not None and body_status != _HTTP_STATUS_OK:
-            status_text = data.get("statusText", "")
-            msg = (
-                f"API error: {status_text}"
-                if status_text
-                else f"API returned status {body_status}"
-            )
-            raise TecdocAPIError(msg)
+        _handle_body_status(data, method_name)
 
         if response.status_code >= _HTTP_STATUS_BAD_REQUEST:
             raise TecdocAPIError(
-                f"HTTP {response.status_code}: {response.text[:500]}",
+                f"HTTP {response.status_code} for '{method_name}': {response.text[:500]}",
             )
 
         return normalize_response(data)
@@ -438,19 +452,11 @@ class AsyncBaseService:
                 f"Failed to parse JSON response (HTTP {response.status_code})",
             ) from exc
 
-        body_status = data.get("status")
-        if body_status is not None and body_status != _HTTP_STATUS_OK:
-            status_text = data.get("statusText", "")
-            msg = (
-                f"API error: {status_text}"
-                if status_text
-                else f"API returned status {body_status}"
-            )
-            raise TecdocAPIError(msg)
+        _handle_body_status(data, method_name)
 
         if response.status_code >= _HTTP_STATUS_BAD_REQUEST:
             raise TecdocAPIError(
-                f"HTTP {response.status_code}: {response.text[:500]}",
+                f"HTTP {response.status_code} for '{method_name}': {response.text[:500]}",
             )
 
         return normalize_response(data), data
