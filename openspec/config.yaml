@@ -1,0 +1,62 @@
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Tech stack: Python 3.14, Pydantic, zeep (SOAP client), httpx
+  Architecture: SOAP client wrapping Tecalliance TecdocToCat web service (Pegasus 3.0)
+  Testing: pytest (to be configured as dev dependency via uv)
+  Style: Clean/Hexagonal architecture, type-annotated Python
+
+testing:
+  strict_tdd: false
+  test_runner:
+    framework: pytest
+    command: uv run pytest
+    available: false
+  layers:
+    unit:
+      available: false
+      tool: pytest (planned)
+    integration:
+      available: false
+      tool: httpx (planned)
+    e2e:
+      available: false
+      tool: null
+  coverage:
+    available: false
+    command: uv run pytest --cov (planned)
+  quality:
+    linter:
+      available: false
+      command: ruff check (planned)
+    type_checker:
+      available: false
+      command: mypy (planned)
+    formatter:
+      available: false
+      command: ruff format (planned)
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    guidelines:
+      - Follow existing code patterns
+    tdd: false
+    test_command: "uv run pytest"
+  verify:
+    test_command: "uv run pytest"
+    build_command: "uv sync"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
