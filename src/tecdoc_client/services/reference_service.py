@@ -147,7 +147,9 @@ class ReferenceService(BaseService):
         """
         result = self._request("getVersion")
         version_list: list[Version] = self._map_results(result, Version)
-        return version_list[0] if version_list else Version(version=None, buildDate=None, buildNumber=None)
+        return version_list[0] if version_list else Version(
+                version=None, buildDate=None, buildNumber=None,
+            )
 
 
 class AsyncReferenceService(AsyncBaseService):
@@ -261,4 +263,6 @@ class AsyncReferenceService(AsyncBaseService):
         """
         result = await self._request("getVersion")
         version_list: list[Version] = self._map_results(result, Version)
-        return version_list[0] if version_list else Version(version=None, buildDate=None, buildNumber=None)
+        return version_list[0] if version_list else Version(
+                version=None, buildDate=None, buildNumber=None,
+            )

@@ -1,10 +1,10 @@
 """VIN-based vehicle lookup — decode VIN to vehicle data and OE parts."""
 
-from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from tecdoc_client.enums import FavoredList
+if TYPE_CHECKING:
+    from tecdoc_client.enums import FavoredList
 from tecdoc_client.models.vehicle import VinDetails, VinPart
 from tecdoc_client.services.base import AsyncBaseService, BaseService
 
@@ -70,7 +70,12 @@ class VinService(BaseService):
         _optional_bool_param(params, "countryGroupFlag", value=country_group_flag)
         raw_items, _ = self._request_raw("getVehicleDataByVINExt", params)
         parsed: list[VinDetails] = self._map_results(raw_items, VinDetails)
-        return parsed[0] if parsed else VinDetails(carId=None, manuId=None, manuName=None, modelId=None, modelName=None, typeNumber=None, yearOfConstruction=None, motorType=None, fuelTypeName=None, powerHp=None, powerKw=None, cylinderCapacity=None, vin=None)
+        return parsed[0] if parsed else VinDetails(
+            carId=None, manuId=None, manuName=None, modelId=None,
+            modelName=None, typeNumber=None, yearOfConstruction=None,
+            motorType=None, fuelTypeName=None, powerHp=None, powerKw=None,
+            cylinderCapacity=None, vin=None,
+        )
 
     # ------------------------------------------------------------------
     # getPartsByVINExt
@@ -138,7 +143,12 @@ class AsyncVinService(AsyncBaseService):
         _optional_bool_param(params, "countryGroupFlag", value=country_group_flag)
         raw_items, _ = await self._request_raw("getVehicleDataByVINExt", params)
         parsed: list[VinDetails] = self._map_results(raw_items, VinDetails)
-        return parsed[0] if parsed else VinDetails(carId=None, manuId=None, manuName=None, modelId=None, modelName=None, typeNumber=None, yearOfConstruction=None, motorType=None, fuelTypeName=None, powerHp=None, powerKw=None, cylinderCapacity=None, vin=None)
+        return parsed[0] if parsed else VinDetails(
+            carId=None, manuId=None, manuName=None, modelId=None,
+            modelName=None, typeNumber=None, yearOfConstruction=None,
+            motorType=None, fuelTypeName=None, powerHp=None, powerKw=None,
+            cylinderCapacity=None, vin=None,
+        )
 
     # ------------------------------------------------------------------
     # getPartsByVINExt

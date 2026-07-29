@@ -8,7 +8,7 @@ from tecdoc_client.enums import LinkageTargetType
 class TestLinkageTargetType:
     """Tests for LinkageTargetType enum — all 12 members present and correct."""
 
-    _ALL_MEMBERS = {
+    _ALL_MEMBERS = {  # noqa: RUF012
         "PC": "P",
         "LCV": "L",
         "CV": "O",
