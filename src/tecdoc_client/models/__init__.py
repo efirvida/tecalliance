@@ -33,15 +33,19 @@ from tecdoc_client.models.reference import (
     Version,
 )
 from tecdoc_client.models.vehicle import (
+    AutoCompleteSuggestion,
     LinkageTargetDetails,
     LinkageTargetResult,
     VehicleSearchCriteria,
+    VinDetails,
+    VinPart,
 )
 
 __all__ = [
     "AccessoryListRecord",
     "ArticleCriteria",
     "ArticleDocument",
+    "AutoCompleteSuggestion",
     "ArticleImage",
     "ArticleLinkage",
     "ArticlePrice",
@@ -72,4 +76,6 @@ __all__ = [
     "UsageNumber",
     "VehicleSearchCriteria",
     "Version",
+    "VinDetails",
+    "VinPart",
 ]

@@ -115,3 +115,65 @@ class VehicleSearchCriteria(BaseModel):
     cylinder_capacity_to: int | None = Field(None, alias="cylinderCapacityTo")
     power_hp_from: int | None = Field(None, alias="powerHpFrom")
     power_hp_to: int | None = Field(None, alias="powerHpTo")
+
+
+# ---------------------------------------------------------------------------
+# VIN models
+# ---------------------------------------------------------------------------
+
+
+class VinDetails(BaseModel):
+    """Vehicle data decoded from a VIN via ``getVehicleDataByVINExt``.
+
+    Field presence varies by vehicle — all fields are ``Optional`` with
+    ``extra="allow"`` to tolerate API additions.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    car_id: int | None = Field(None, alias="carId")
+    manu_id: int | None = Field(None, alias="manuId")
+    manu_name: str | None = Field(None, alias="manuName")
+    model_id: int | None = Field(None, alias="modelId")
+    model_name: str | None = Field(None, alias="modelName")
+    type_number: str | None = Field(None, alias="typeNumber")
+    year_of_construction: int | None = Field(None, alias="yearOfConstruction")
+    motor_type: str | None = Field(None, alias="motorType")
+    fuel_type_name: str | None = Field(None, alias="fuelTypeName")
+    power_hp: int | None = Field(None, alias="powerHp")
+    power_kw: int | None = Field(None, alias="powerKw")
+    cylinder_capacity: int | None = Field(None, alias="cylinderCapacity")
+    vin: str | None = Field(None, alias="vin")
+
+
+class VinPart(BaseModel):
+    """OE part reference returned by ``getPartsByVINExt``.
+
+    Describes a single original-equipment part linked to a decoded VIN.
+    All fields are ``Optional`` with ``extra="allow"``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    article_id: int | None = Field(None, alias="articleId")
+    article_number: str | None = Field(None, alias="articleNumber")
+    brand_name: str | None = Field(None, alias="brandName")
+    brand_no: int | None = Field(None, alias="brandNo")
+    generic_article_id: int | None = Field(None, alias="genericArticleId")
+    article_norm_name: str | None = Field(None, alias="articleNormName")
+    oe_number: str | None = Field(None, alias="oeNumber")
+    quantity: int | None = Field(None, alias="quantity")
+    usage_type: str | None = Field(None, alias="usageType")
+
+
+class AutoCompleteSuggestion(BaseModel):
+    """Typeahead suggestion from ``getAutoCompleteSuggestions``.
+
+    All fields are ``Optional`` with ``extra="allow"``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    suggestion: str | None = Field(None, alias="suggestion")
+    suggestion_type: str | None = Field(None, alias="suggestionType")
+    link: str | None = Field(None, alias="link")

@@ -22,6 +22,10 @@ class LinkageTargetType(StrEnum):
     MOTOR = "M"  # Motor / engine
     BODY_TYPE = "K"  # Body type
     UNIVERSAL = "U"  # Universal
+    HC = "C"  # Heavy Commercial
+    BUS = "B"  # Bus
+    TRAILER = "T"  # Trailer
+    HGV = "H"  # Heavy Goods Vehicle
 
 
 class FavoredList(Enum):

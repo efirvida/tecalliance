@@ -12,11 +12,11 @@ testing:
   test_runner:
     framework: pytest
     command: uv run pytest
-    available: false
+    available: true
   layers:
     unit:
-      available: false
-      tool: pytest (planned)
+      available: true
+      tool: pytest
     integration:
       available: false
       tool: httpx (planned)
@@ -28,11 +28,11 @@ testing:
     command: uv run pytest --cov (planned)
   quality:
     linter:
-      available: false
-      command: ruff check (planned)
+      available: true
+      command: ruff check
     type_checker:
-      available: false
-      command: mypy (planned)
+      available: true
+      command: mypy
     formatter:
       available: false
       command: ruff format (planned)

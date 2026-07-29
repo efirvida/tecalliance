@@ -8,6 +8,10 @@ from tecdoc_client.services.article_service import (
     ArticleService,
     AsyncArticleService,
 )
+from tecdoc_client.services.autocomplete_service import (
+    AsyncAutocompleteService,
+    AutocompleteService,
+)
 from tecdoc_client.services.catalog_service import (
     AsyncCatalogService,
     CatalogService,
@@ -19,6 +23,10 @@ from tecdoc_client.services.reference_service import (
 from tecdoc_client.services.vehicle_service import (
     AsyncVehicleService,
     VehicleService,
+)
+from tecdoc_client.services.vin_service import (
+    AsyncVinService,
+    VinService,
 )
 
 _DEFAULT_ENDPOINT = (
@@ -80,6 +88,24 @@ class TecdocClient:
             country=country,
             timeout=timeout,
         )
+        self._vin = VinService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
+        self._autocomplete = AutocompleteService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
 
     @property
     def reference(self) -> ReferenceService:
@@ -101,12 +127,24 @@ class TecdocClient:
         """Access catalog navigation operations (assembly group tree)."""
         return self._catalog
 
+    @property
+    def vin(self) -> VinService:
+        """Access VIN-based vehicle lookup operations (decode, OE parts)."""
+        return self._vin
+
+    @property
+    def autocomplete(self) -> AutocompleteService:
+        """Access typeahead autocomplete suggestions."""
+        return self._autocomplete
+
     def close(self) -> None:
         """Close the underlying HTTP clients."""
         self._ref.close()
         self._vehicle.close()
         self._articles.close()
         self._catalog.close()
+        self._vin.close()
+        self._autocomplete.close()
 
     def __enter__(self) -> Self:
         return self
@@ -168,6 +206,24 @@ class AsyncTecdocClient:
             country=country,
             timeout=timeout,
         )
+        self._vin = AsyncVinService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
+        self._autocomplete = AsyncAutocompleteService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
 
     @property
     def reference(self) -> AsyncReferenceService:
@@ -189,12 +245,24 @@ class AsyncTecdocClient:
         """Access catalog navigation operations (assembly group tree)."""
         return self._catalog
 
+    @property
+    def vin(self) -> AsyncVinService:
+        """Access VIN-based vehicle lookup operations (decode, OE parts)."""
+        return self._vin
+
+    @property
+    def autocomplete(self) -> AsyncAutocompleteService:
+        """Access typeahead autocomplete suggestions."""
+        return self._autocomplete
+
     async def aclose(self) -> None:
         """Close the underlying async HTTP clients."""
         await self._ref.aclose()
         await self._vehicle.aclose()
         await self._articles.aclose()
         await self._catalog.aclose()
+        await self._vin.aclose()
+        await self._autocomplete.aclose()
 
     async def __aenter__(self) -> Self:
         return self
