@@ -12,9 +12,21 @@ from tecdoc_client.services.autocomplete_service import (
     AsyncAutocompleteService,
     AutocompleteService,
 )
+from tecdoc_client.services.axle_service import (
+    AsyncAxleService,
+    AxleService,
+)
 from tecdoc_client.services.catalog_service import (
     AsyncCatalogService,
     CatalogService,
+)
+from tecdoc_client.services.dynamic_service import (
+    AsyncDynamicService,
+    DynamicService,
+)
+from tecdoc_client.services.motor_service import (
+    AsyncMotorService,
+    MotorService,
 )
 from tecdoc_client.services.reference_service import (
     AsyncReferenceService,
@@ -30,8 +42,7 @@ from tecdoc_client.services.vin_service import (
 )
 
 _DEFAULT_ENDPOINT = (
-    "https://webservice.tecalliance.services/pegasus-3-0/services/"
-    "TecdocToCatDLB.jsonEndpoint"
+    "https://webservice.tecalliance.services/pegasus-3-0/services/TecdocToCatDLB.jsonEndpoint"
 )
 
 
@@ -106,6 +117,33 @@ class TecdocClient:
             country=country,
             timeout=timeout,
         )
+        self._axle = AxleService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
+        self._motor = MotorService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
+        self._dynamic = DynamicService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
 
     @property
     def reference(self) -> ReferenceService:
@@ -137,6 +175,21 @@ class TecdocClient:
         """Access typeahead autocomplete suggestions."""
         return self._autocomplete
 
+    @property
+    def axles(self) -> AxleService:
+        """Access axle operations (by IDs, brake sizes, key numbers, criteria)."""
+        return self._axle
+
+    @property
+    def motors(self) -> MotorService:
+        """Access motor/engine operations (by IDs, criteria, car-type term search)."""
+        return self._motor
+
+    @property
+    def dynamic(self) -> DynamicService:
+        """Access dynamic data management (addDynamicAddress, addDynamicAPIKey)."""
+        return self._dynamic
+
     def close(self) -> None:
         """Close the underlying HTTP clients."""
         self._ref.close()
@@ -145,6 +198,9 @@ class TecdocClient:
         self._catalog.close()
         self._vin.close()
         self._autocomplete.close()
+        self._axle.close()
+        self._motor.close()
+        self._dynamic.close()
 
     def __enter__(self) -> Self:
         return self
@@ -224,6 +280,33 @@ class AsyncTecdocClient:
             country=country,
             timeout=timeout,
         )
+        self._axle = AsyncAxleService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
+        self._motor = AsyncMotorService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
+        self._dynamic = AsyncDynamicService(
+            api_key=api_key,
+            endpoint_url=endpoint_url,
+            provider=provider,
+            lang=lang,
+            article_country=article_country,
+            country=country,
+            timeout=timeout,
+        )
 
     @property
     def reference(self) -> AsyncReferenceService:
@@ -255,6 +338,21 @@ class AsyncTecdocClient:
         """Access typeahead autocomplete suggestions."""
         return self._autocomplete
 
+    @property
+    def axles(self) -> AsyncAxleService:
+        """Access axle operations (by IDs, brake sizes, key numbers, criteria)."""
+        return self._axle
+
+    @property
+    def motors(self) -> AsyncMotorService:
+        """Access motor/engine operations (by IDs, criteria, car-type term search)."""
+        return self._motor
+
+    @property
+    def dynamic(self) -> AsyncDynamicService:
+        """Access dynamic data management (addDynamicAddress, addDynamicAPIKey)."""
+        return self._dynamic
+
     async def aclose(self) -> None:
         """Close the underlying async HTTP clients."""
         await self._ref.aclose()
@@ -263,6 +361,9 @@ class AsyncTecdocClient:
         await self._catalog.aclose()
         await self._vin.aclose()
         await self._autocomplete.aclose()
+        await self._axle.aclose()
+        await self._motor.aclose()
+        await self._dynamic.aclose()
 
     async def __aenter__(self) -> Self:
         return self

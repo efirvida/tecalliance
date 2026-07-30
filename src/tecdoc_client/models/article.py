@@ -180,6 +180,44 @@ class ArticleText(BaseModel):
     lang: str | None = Field(None, alias="lang")
 
 
+class ArticleLinkageDetail(BaseModel):
+    """Detailed linkage information between an article and its linking target.
+
+    Extends the minimal :class:`ArticleLinkage` with descriptive fields
+    returned by ``getArticleLinkedAllLinkingTargetManufacturer``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    article_link_id: int | None = Field(None, alias="articleLinkId")
+    linking_target_id: int | None = Field(None, alias="linkingTargetId")
+    linking_target_type: str | None = Field(None, alias="linkingTargetType")
+    linkage_description: str | None = Field(None, alias="linkageDescription")
+    mfr_id: int | None = Field(None, alias="mfrId")
+    mfr_name: str | None = Field(None, alias="mfrName")
+    brand_no: int | None = Field(None, alias="brandNo")
+    brand_name: str | None = Field(None, alias="brandName")
+    generic_article_id: int | None = Field(None, alias="genericArticleId")
+    article_norm_name: str | None = Field(None, alias="articleNormName")
+
+
+class ArticleManufacturerLink(BaseModel):
+    """Mapping between an article and linked manufacturers.
+
+    Returned by ``getArticleLinkedAllLinkingTargetManufacturer``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    article_link_id: int | None = Field(None, alias="articleLinkId")
+    linked_manufacturer_id: int | None = Field(None, alias="linkedManufacturerId")
+    linked_manufacturer_name: str | None = Field(
+        None,
+        alias="linkedManufacturerName",
+    )
+    linking_target_type: str | None = Field(None, alias="linkingTargetType")
+
+
 class GenericArticleRef(BaseModel):
     """Reference to a generic article type."""
 

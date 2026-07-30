@@ -58,7 +58,10 @@ class TestArticleSummary:
 
     def test_serialization_round_trip(self) -> None:
         original = ArticleSummary(
-            article_id=1, article_number="X", brand_name="B", brand_no=2,
+            article_id=1,
+            article_number="X",
+            brand_name="B",
+            brand_no=2,
         )
         dumped = original.model_dump(by_alias=True, exclude_none=True)
         restored = ArticleSummary(**dumped)

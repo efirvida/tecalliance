@@ -34,8 +34,13 @@ from tecdoc_client.models.article import (
 class TestArticlePrice:
     def test_full(self) -> None:
         m = ArticlePrice(
-            price=49.99, currency="EUR", priceType="retail",
-            validFrom="2025-01-01", quantity=1, amount="49.99", unit="piece",
+            price=49.99,
+            currency="EUR",
+            priceType="retail",
+            validFrom="2025-01-01",
+            quantity=1,
+            amount="49.99",
+            unit="piece",
         )
         assert m.price == 49.99
         assert m.currency == "EUR"
@@ -71,7 +76,9 @@ class TestArticlePrice:
 class TestArticleDocument:
     def test_full(self) -> None:
         m = ArticleDocument(
-            documentId=100, documentType="PDF", documentName="Spec Sheet",
+            documentId=100,
+            documentType="PDF",
+            documentName="Spec Sheet",
             documentUrl="https://example.com/doc.pdf",
         )
         assert m.document_id == 100
@@ -93,8 +100,11 @@ class TestArticleDocument:
 class TestArticleImage:
     def test_full(self) -> None:
         m = ArticleImage(
-            imageId=1, imageName="main.jpg", imageUrl="https://x.com/1.jpg",
-            imageType="product", thumbnailUrl="https://x.com/1_t.jpg",
+            imageId=1,
+            imageName="main.jpg",
+            imageUrl="https://x.com/1.jpg",
+            imageType="product",
+            thumbnailUrl="https://x.com/1_t.jpg",
         )
         assert m.image_id == 1
         assert m.image_name == "main.jpg"
@@ -138,8 +148,11 @@ class TestUsageNumber:
 class TestArticleRef:
     def test_full(self) -> None:
         m = ArticleRef(
-            articleId=10, articleNumber="X-10", mfrName="Bosch",
-            mfrId=42, articleLinkId=99,
+            articleId=10,
+            articleNumber="X-10",
+            mfrName="Bosch",
+            mfrId=42,
+            articleLinkId=99,
         )
         assert m.article_id == 10
         assert m.article_number == "X-10"
@@ -173,9 +186,12 @@ class TestEANumber:
 class TestArticleCriteria:
     def test_full(self) -> None:
         m = ArticleCriteria(
-            criterionId=1, criterionDescription="Length",
-            criterionUnit="mm", criterionValue="120",
-            criterionShortCode="LEN", criterionType="numeric",
+            criterionId=1,
+            criterionDescription="Length",
+            criterionUnit="mm",
+            criterionValue="120",
+            criterionShortCode="LEN",
+            criterionType="numeric",
         )
         assert m.criterion_id == 1
         assert m.criterion_description == "Length"
@@ -193,8 +209,11 @@ class TestArticleCriteria:
 class TestArticleLinkage:
     def test_full(self) -> None:
         m = ArticleLinkage(
-            linkageTargetId=500, linkageTargetType="P",
-            articleLinkId=10, linkingTargetId=500, linkingTargetType="P",
+            linkageTargetId=500,
+            linkageTargetType="P",
+            articleLinkId=10,
+            linkingTargetId=500,
+            linkingTargetType="P",
         )
         assert m.linkage_target_id == 500
         assert m.linkage_target_type == "P"
@@ -211,8 +230,13 @@ class TestArticleLinkage:
 class TestPartsListRecord:
     def test_full(self) -> None:
         m = PartsListRecord(
-            partId=1, partName="Bolt", partNumber="B-001",
-            quantity=4, articleId=100, articleLinkId=200, genericArticleId=300,
+            partId=1,
+            partName="Bolt",
+            partNumber="B-001",
+            quantity=4,
+            articleId=100,
+            articleLinkId=200,
+            genericArticleId=300,
         )
         assert m.part_id == 1
         assert m.part_name == "Bolt"
@@ -231,8 +255,11 @@ class TestPartsListRecord:
 class TestAccessoryListRecord:
     def test_full(self) -> None:
         m = AccessoryListRecord(
-            accessoryId=10, accessoryName="Mounting Kit",
-            accessoryNumber="MK-001", articleId=5, articleLinkId=6,
+            accessoryId=10,
+            accessoryName="Mounting Kit",
+            accessoryNumber="MK-001",
+            articleId=5,
+            articleLinkId=6,
         )
         assert m.accessory_id == 10
         assert m.accessory_name == "Mounting Kit"
@@ -262,7 +289,9 @@ class TestTradeNumber:
 class TestArticleText:
     def test_full(self) -> None:
         m = ArticleText(
-            textType="description", textContent="Premium brake pad", lang="en",
+            textType="description",
+            textContent="Premium brake pad",
+            lang="en",
         )
         assert m.text_type == "description"
         assert m.text_content == "Premium brake pad"
@@ -277,8 +306,10 @@ class TestArticleText:
 class TestGenericArticleRef:
     def test_full(self) -> None:
         m = GenericArticleRef(
-            genericArticleId=5000, articleNormName="Oil Filter",
-            articleNormNameEnglish="Oil Filter", assemblyGroupNodeId=100,
+            genericArticleId=5000,
+            articleNormName="Oil Filter",
+            articleNormNameEnglish="Oil Filter",
+            assemblyGroupNodeId=100,
             assemblyGroupName="Filters",
         )
         assert m.generic_article_id == 5000
@@ -325,7 +356,8 @@ class TestMiscArticleDataRecord:
 class TestArticleState:
     def test_full(self) -> None:
         m = ArticleState(
-            articleStateId=1, articleStateName="Active",
+            articleStateId=1,
+            articleStateName="Active",
             articleStateDescription="Currently produced",
         )
         assert m.article_state_id == 1
@@ -355,10 +387,17 @@ class TestArticleRecordExpanded:
 
     def test_flat_fields(self) -> None:
         data = {
-            "articleId": 1, "articleNumber": "BP-100", "mfrId": 14,
-            "mfrName": "Bosch", "articleLinkId": 200, "genericArticleId": 300,
-            "articleNormName": "Brake Pad", "articleText": "Premium",
-            "hasOEN": True, "hasDocuments": False, "hasPrices": True,
+            "articleId": 1,
+            "articleNumber": "BP-100",
+            "mfrId": 14,
+            "mfrName": "Bosch",
+            "articleLinkId": 200,
+            "genericArticleId": 300,
+            "articleNormName": "Brake Pad",
+            "articleText": "Premium",
+            "hasOEN": True,
+            "hasDocuments": False,
+            "hasPrices": True,
             "hasUsage": True,
         }
         m = ArticleRecord(**data)
@@ -557,7 +596,9 @@ class TestArticleRecordExpanded:
 
     def test_serialization_round_trip(self) -> None:
         original = ArticleRecord(
-            article_id=1, article_number="X", mfr_name="Bosch",
+            article_id=1,
+            article_number="X",
+            mfr_name="Bosch",
             prices=[ArticlePrice(price=10.0)],
         )
         dumped = original.model_dump(by_alias=True, exclude_none=True)
@@ -576,7 +617,8 @@ class TestArticleSearchResult:
     def test_with_articles_and_metadata(self) -> None:
         sr = ArticleSearchResult(
             articles=[ArticleRecord(articleId=1)],
-            totalMatchingArticles=100, maxAllowedPage=10,
+            totalMatchingArticles=100,
+            maxAllowedPage=10,
         )
         assert sr.total_matching_articles == 100
         assert sr.max_allowed_page == 10

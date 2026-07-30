@@ -33,6 +33,7 @@ def ref_svc_kwargs(base_service_kwargs: dict[str, Any]) -> dict[str, Any]:
 # Sync: get_manufacturers
 # ---------------------------------------------------------------------------
 
+
 class TestGetManufacturers:
     def test_returns_list_of_manufacturers(
         self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
@@ -73,9 +74,7 @@ class TestGetManufacturers:
         body = json.loads(request.content)
         assert "getManufacturers" in body
 
-    def test_default_params_injected(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_default_params_injected(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -91,9 +90,7 @@ class TestGetManufacturers:
         assert inner["lang"] == "fr"
         assert inner["country"] == "GB"
 
-    def test_favoured_list_param(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_favoured_list_param(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -133,9 +130,7 @@ class TestGetManufacturers:
         body = json.loads(request.content)
         assert body["getManufacturers"]["linkingTargetType"] == "P"
 
-    def test_country_override(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_country_override(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -147,9 +142,7 @@ class TestGetManufacturers:
         body = json.loads(request.content)
         assert body["getManufacturers"]["country"] == "FR"
 
-    def test_country_group_flag(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_country_group_flag(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -161,9 +154,7 @@ class TestGetManufacturers:
         body = json.loads(request.content)
         assert body["getManufacturers"]["countryGroupFlag"] is True
 
-    def test_empty_response(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_empty_response(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -173,9 +164,7 @@ class TestGetManufacturers:
 
         assert result == []
 
-    def test_auth_error(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_auth_error(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 
         svc = ReferenceService(**ref_svc_kwargs)
@@ -183,9 +172,7 @@ class TestGetManufacturers:
         with pytest.raises(TecdocAuthError):
             svc.get_manufacturers()
 
-    def test_api_error_body_status(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_api_error_body_status(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             status_code=200,
             json={"status": 400, "statusText": "Invalid parameter"},
@@ -200,6 +187,7 @@ class TestGetManufacturers:
 # ---------------------------------------------------------------------------
 # Sync: get_model_series
 # ---------------------------------------------------------------------------
+
 
 class TestGetModelSeries:
     def test_returns_list_of_model_series(
@@ -231,9 +219,7 @@ class TestGetModelSeries:
         assert result[0].year_of_construction_from == 2018
         assert result[0].year_of_construction_to == 2024
 
-    def test_manu_id_in_request_body(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_manu_id_in_request_body(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -245,9 +231,7 @@ class TestGetModelSeries:
         body = json.loads(request.content)
         assert body["getModelSeries"]["manuId"] == 14
 
-    def test_empty_response(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_empty_response(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -262,10 +246,9 @@ class TestGetModelSeries:
 # Sync: get_brands
 # ---------------------------------------------------------------------------
 
+
 class TestGetBrands:
-    def test_returns_list_of_brands(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_returns_list_of_brands(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={
                 "data": {
@@ -300,9 +283,7 @@ class TestGetBrands:
         body = json.loads(request.content)
         assert "getBrands" in body
 
-    def test_country_filter(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_country_filter(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -314,9 +295,7 @@ class TestGetBrands:
         body = json.loads(request.content)
         assert body["getBrands"]["country"] == "IT"
 
-    def test_empty_response(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_empty_response(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -330,6 +309,7 @@ class TestGetBrands:
 # ---------------------------------------------------------------------------
 # Sync: get_languages
 # ---------------------------------------------------------------------------
+
 
 class TestGetLanguages:
     def test_returns_list_of_languages(
@@ -355,9 +335,7 @@ class TestGetLanguages:
         assert result[0].lang_code == "en"
         assert result[0].lang_description == "English"
 
-    def test_empty_response(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_empty_response(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -371,6 +349,7 @@ class TestGetLanguages:
 # ---------------------------------------------------------------------------
 # Sync: get_countries
 # ---------------------------------------------------------------------------
+
 
 class TestGetCountries:
     def test_returns_list_of_countries(
@@ -419,9 +398,7 @@ class TestGetCountries:
         body = json.loads(request.content)
         assert body["getCountries"]["countryGroupFlag"] is True
 
-    def test_empty_response(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_empty_response(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -436,10 +413,9 @@ class TestGetCountries:
 # Sync: get_version
 # ---------------------------------------------------------------------------
 
+
 class TestGetVersion:
-    def test_returns_single_version(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    def test_returns_single_version(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={
                 "data": {
@@ -469,9 +445,7 @@ class TestGetVersion:
         httpx_mock.add_response(
             json={
                 "data": {
-                    "array": [
-                        {"version": "1.0", "buildDate": "2025-01-01", "buildNumber": 1}
-                    ]
+                    "array": [{"version": "1.0", "buildDate": "2025-01-01", "buildNumber": 1}]
                 },
                 "status": 200,
             },
@@ -488,6 +462,7 @@ class TestGetVersion:
 # ---------------------------------------------------------------------------
 # Async: get_manufacturers
 # ---------------------------------------------------------------------------
+
 
 class TestAsyncGetManufacturers:
     @pytest.mark.asyncio
@@ -511,9 +486,7 @@ class TestAsyncGetManufacturers:
         assert result[0].manu_id == 14
 
     @pytest.mark.asyncio
-    async def test_empty_response(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    async def test_empty_response(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -524,9 +497,7 @@ class TestAsyncGetManufacturers:
         assert result == []
 
     @pytest.mark.asyncio
-    async def test_auth_error(
-        self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]
-    ) -> None:
+    async def test_auth_error(self, httpx_mock: Any, ref_svc_kwargs: dict[str, Any]) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 
         async with AsyncReferenceService(**ref_svc_kwargs) as svc:
@@ -537,6 +508,7 @@ class TestAsyncGetManufacturers:
 # ---------------------------------------------------------------------------
 # Async: get_model_series
 # ---------------------------------------------------------------------------
+
 
 class TestAsyncGetModelSeries:
     @pytest.mark.asyncio
@@ -565,6 +537,7 @@ class TestAsyncGetModelSeries:
 # Async: get_brands
 # ---------------------------------------------------------------------------
 
+
 class TestAsyncGetBrands:
     @pytest.mark.asyncio
     async def test_returns_list_of_brands(
@@ -590,6 +563,7 @@ class TestAsyncGetBrands:
 # Async: get_languages
 # ---------------------------------------------------------------------------
 
+
 class TestAsyncGetLanguages:
     @pytest.mark.asyncio
     async def test_returns_list_of_languages(
@@ -614,6 +588,7 @@ class TestAsyncGetLanguages:
 # ---------------------------------------------------------------------------
 # Async: get_countries
 # ---------------------------------------------------------------------------
+
 
 class TestAsyncGetCountries:
     @pytest.mark.asyncio
@@ -642,6 +617,7 @@ class TestAsyncGetCountries:
 # Async: get_version
 # ---------------------------------------------------------------------------
 
+
 class TestAsyncGetVersion:
     @pytest.mark.asyncio
     async def test_returns_single_version(
@@ -650,9 +626,7 @@ class TestAsyncGetVersion:
         httpx_mock.add_response(
             json={
                 "data": {
-                    "array": [
-                        {"version": "2025.07", "buildDate": "2025-07-29", "buildNumber": 1}
-                    ]
+                    "array": [{"version": "2025.07", "buildDate": "2025-07-29", "buildNumber": 1}]
                 },
                 "status": 200,
             },
@@ -663,3 +637,329 @@ class TestAsyncGetVersion:
 
         assert isinstance(result, Version)
         assert result.version == "2025.07"
+
+
+# ===================================================================
+# New: get_vendor_ids
+# ===================================================================
+
+
+class TestGetVendorIds:
+    def test_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={
+                "data": {
+                    "array": [
+                        {"manuId": 14, "manuName": "BMW"},
+                    ],
+                },
+                "status": 200,
+            },
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        result = svc.get_vendor_ids("bmw")
+
+        assert len(result) == 1
+        assert result[0]["manuName"] == "BMW"
+
+    def test_passes_search_pattern(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": []}, "status": 200},
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        svc.get_vendor_ids("bosch")
+
+        request = httpx_mock.get_request()
+        body = json.loads(request.content)
+        inner = body["getVendorIds2"]
+        assert inner["searchPattern"] == "bosch"
+
+    def test_passes_linking_target_type(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": []}, "status": 200},
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        svc.get_vendor_ids("test", linking_target_type=LinkageTargetType.MOTOR)
+
+        request = httpx_mock.get_request()
+        body = json.loads(request.content)
+        inner = body["getVendorIds2"]
+        assert inner["linkingTargetType"] == "M"
+
+    @pytest.mark.asyncio
+    async def test_async_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": [{"manuId": 5}]}, "status": 200},
+        )
+
+        async with AsyncReferenceService(**ref_svc_kwargs) as svc:
+            result = await svc.get_vendor_ids("test")
+
+        assert len(result) == 1
+
+
+# ===================================================================
+# New: get_mark_by_id
+# ===================================================================
+
+
+class TestGetMarkById:
+    def test_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={
+                "data": {
+                    "array": [
+                        {"markId": 1, "markDescription": "Test mark"},
+                    ],
+                },
+                "status": 200,
+            },
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        result = svc.get_mark_by_id(1)
+
+        assert len(result) == 1
+        assert result[0]["markId"] == 1
+
+    def test_passes_mark_id(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": []}, "status": 200},
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        svc.get_mark_by_id(42)
+
+        request = httpx_mock.get_request()
+        body = json.loads(request.content)
+        inner = body["getMarkById"]
+        assert inner["markId"] == 42
+
+    @pytest.mark.asyncio
+    async def test_async_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": [{"markId": 1}]}, "status": 200},
+        )
+
+        async with AsyncReferenceService(**ref_svc_kwargs) as svc:
+            result = await svc.get_mark_by_id(1)
+
+        assert len(result) == 1
+
+
+# ===================================================================
+# New: get_linked_brands (reference)
+# ===================================================================
+
+
+class TestGetLinkedBrands:
+    def test_returns_brand_models(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={
+                "data": {
+                    "array": [
+                        {"brandId": 1, "brandName": "Bosch"},
+                        {"brandId": 2, "brandName": "Mann"},
+                    ],
+                },
+                "status": 200,
+            },
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        result = svc.get_linked_brands()
+
+        assert len(result) == 2
+        assert isinstance(result[0], Brand)
+        assert result[0].brand_name == "Bosch"
+
+    def test_passes_linking_target_id(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": []}, "status": 200},
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        svc.get_linked_brands(linking_target_id=500)
+
+        request = httpx_mock.get_request()
+        body = json.loads(request.content)
+        inner = body["getLinkedBrands"]
+        assert inner["linkingTargetId"] == 500
+
+    @pytest.mark.asyncio
+    async def test_async_returns_brands(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": [{"brandId": 1, "brandName": "Bosch"}]}, "status": 200},
+        )
+
+        async with AsyncReferenceService(**ref_svc_kwargs) as svc:
+            result = await svc.get_linked_brands()
+
+        assert len(result) == 1
+        assert isinstance(result[0], Brand)
+
+
+# ===================================================================
+# New: get_am_brands
+# ===================================================================
+
+
+class TestGetAmBrands:
+    def test_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={
+                "data": {
+                    "array": [
+                        {"brandNo": 1, "brandName": "AM Brand"},
+                    ],
+                },
+                "status": 200,
+            },
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        result = svc.get_am_brands()
+
+        assert len(result) == 1
+        assert result[0]["brandName"] == "AM Brand"
+
+    def test_passes_country_param(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": []}, "status": 200},
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        svc.get_am_brands(country="FR")
+
+        request = httpx_mock.get_request()
+        body = json.loads(request.content)
+        inner = body["getAmBrands"]
+        assert inner["country"] == "FR"
+
+    @pytest.mark.asyncio
+    async def test_async_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": [{"brandNo": 1}]}, "status": 200},
+        )
+
+        async with AsyncReferenceService(**ref_svc_kwargs) as svc:
+            result = await svc.get_am_brands()
+
+        assert len(result) == 1
+
+
+# ===================================================================
+# New: get_am_brand_address
+# ===================================================================
+
+
+class TestGetAmBrandAddress:
+    def test_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={
+                "data": {
+                    "array": [
+                        {"brandNo": 1, "addressLine1": "Test St 123"},
+                    ],
+                },
+                "status": 200,
+            },
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        result = svc.get_am_brand_address(1)
+
+        assert len(result) == 1
+        assert result[0]["addressLine1"] == "Test St 123"
+
+    def test_passes_brand_no(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": []}, "status": 200},
+        )
+
+        svc = ReferenceService(**ref_svc_kwargs)
+        svc.get_am_brand_address(brand_no=42, country="DE")
+
+        request = httpx_mock.get_request()
+        body = json.loads(request.content)
+        inner = body["getAmBrandAddress"]
+        assert inner["brandNo"] == 42
+        assert inner["country"] == "DE"
+
+    @pytest.mark.asyncio
+    async def test_async_returns_raw_dicts(
+        self,
+        httpx_mock: Any,
+        ref_svc_kwargs: dict[str, Any],
+    ) -> None:
+        httpx_mock.add_response(
+            json={"data": {"array": [{"brandNo": 1}]}, "status": 200},
+        )
+
+        async with AsyncReferenceService(**ref_svc_kwargs) as svc:
+            result = await svc.get_am_brand_address(1)
+
+        assert len(result) == 1

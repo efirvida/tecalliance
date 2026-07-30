@@ -177,3 +177,127 @@ class AutoCompleteSuggestion(BaseModel):
     suggestion: str | None = Field(None, alias="suggestion")
     suggestion_type: str | None = Field(None, alias="suggestionType")
     link: str | None = Field(None, alias="link")
+
+
+# ---------------------------------------------------------------------------
+# Axle models
+# ---------------------------------------------------------------------------
+
+
+class AxleDetails(BaseModel):
+    """Axle details returned by ``getAxleByIds2``.
+
+    All fields are ``Optional`` with ``extra="allow"`` to tolerate API additions.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    axle_id: int | None = Field(None, alias="axleId")
+    axle_description: str | None = Field(None, alias="axleDescription")
+    brake_size_id: int | None = Field(None, alias="brakeSizeId")
+    brake_size_description: str | None = Field(None, alias="brakeSizeDescription")
+    body_type: str | None = Field(None, alias="bodyType")
+    tonnage_from: float | None = Field(None, alias="tonnageFrom")
+    tonnage_to: float | None = Field(None, alias="tonnageTo")
+    year_of_construction: int | None = Field(None, alias="yearOfConstruction")
+    image_doc_id: int | None = Field(None, alias="imageDocId")
+    manu_id: int | None = Field(None, alias="manuId")
+    manu_name: str | None = Field(None, alias="manuName")
+    model_id: int | None = Field(None, alias="modelId")
+    model_name: str | None = Field(None, alias="modelName")
+    type_number: str | None = Field(None, alias="typeNumber")
+    axle_key_number: str | None = Field(None, alias="axleKeyNumber")
+    sort_number: int | None = Field(None, alias="sortNumber")
+
+
+class AxleBrakeSize(BaseModel):
+    """Brake size data returned by ``getAxleBrakeSizes``.
+
+    All fields are ``Optional`` with ``extra="allow"``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    brake_size_id: int | None = Field(None, alias="brakeSizeId")
+    brake_size_description: str | None = Field(None, alias="brakeSizeDescription")
+    axle_id: int | None = Field(None, alias="axleId")
+
+
+class AxleKeyNumber(BaseModel):
+    """Axle key-number record returned by ``getAxleKeyNumbers``.
+
+    All fields are ``Optional`` with ``extra="allow"``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    axle_key_number: str | None = Field(None, alias="axleKeyNumber")
+    axle_key_number_description: str | None = Field(
+        None,
+        alias="axleKeyNumberDescription",
+    )
+    axle_id: int | None = Field(None, alias="axleId")
+    manu_id: int | None = Field(None, alias="manuId")
+    model_id: int | None = Field(None, alias="modelId")
+
+
+# ---------------------------------------------------------------------------
+# Motor / Engine models
+# ---------------------------------------------------------------------------
+
+
+class MotorDetails(BaseModel):
+    """Motor/engine details returned by ``getMotorByIds2``.
+
+    All fields are ``Optional`` with ``extra="allow"`` to tolerate API additions.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    motor_id: int | None = Field(None, alias="motorId")
+    motor_code: str | None = Field(None, alias="motorCode")
+    motor_description: str | None = Field(None, alias="motorDescription")
+    fuel_type_id: int | None = Field(None, alias="fuelTypeId")
+    fuel_type_name: str | None = Field(None, alias="fuelTypeName")
+    cylinder_capacity: int | None = Field(None, alias="cylinderCapacity")
+    power_hp: int | None = Field(None, alias="powerHp")
+    power_kw: int | None = Field(None, alias="powerKw")
+    year_of_construction: int | None = Field(None, alias="yearOfConstruction")
+    manu_id: int | None = Field(None, alias="manuId")
+    manu_name: str | None = Field(None, alias="manuName")
+    model_id: int | None = Field(None, alias="modelId")
+    model_name: str | None = Field(None, alias="modelName")
+    type_number: str | None = Field(None, alias="typeNumber")
+    image_doc_id: int | None = Field(None, alias="imageDocId")
+    sort_number: int | None = Field(None, alias="sortNumber")
+    cylinder_count: int | None = Field(None, alias="cylinderCount")
+    valve_count: int | None = Field(None, alias="valveCount")
+    engine_layout_id: int | None = Field(None, alias="engineLayoutId")
+    engine_layout_name: str | None = Field(None, alias="engineLayoutName")
+
+
+class MotorCriteria(BaseModel):
+    """Motor/engine search criteria returned by ``getMotorIdsByManuIdCriteria2``.
+
+    Returns summary data per matching motor — not full details.
+    All fields are ``Optional`` with ``extra="allow"``.
+    """
+
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
+    motor_id: int | None = Field(None, alias="motorId")
+    manu_id: int | None = Field(None, alias="manuId")
+    manu_name: str | None = Field(None, alias="manuName")
+    model_id: int | None = Field(None, alias="modelId")
+    model_name: str | None = Field(None, alias="modelName")
+    fuel_type_id: int | None = Field(None, alias="fuelTypeId")
+    fuel_type_name: str | None = Field(None, alias="fuelTypeName")
+    cylinder_capacity_from: int | None = Field(None, alias="cylinderCapacityFrom")
+    cylinder_capacity_to: int | None = Field(None, alias="cylinderCapacityTo")
+    power_hp_from: int | None = Field(None, alias="powerHpFrom")
+    power_hp_to: int | None = Field(None, alias="powerHpTo")
+    power_kw_from: int | None = Field(None, alias="powerKwFrom")
+    power_kw_to: int | None = Field(None, alias="powerKwTo")
+    motor_code: str | None = Field(None, alias="motorCode")
+    motor_description: str | None = Field(None, alias="motorDescription")
+    year_of_construction: int | None = Field(None, alias="yearOfConstruction")

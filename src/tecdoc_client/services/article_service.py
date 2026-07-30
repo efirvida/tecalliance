@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from tecdoc_client.enums import ArticleDetailMode, ArticleIncludeFlag
+from tecdoc_client.enums import ArticleDetailMode, ArticleIncludeFlag, LinkageTargetType
 from tecdoc_client.models.article import (
     AccessoryListRecord,
+    ArticleManufacturerLink,
     ArticleRecord,
     ArticleSearchResult,
     ArticleSummary,
     PartsListRecord,
 )
+from tecdoc_client.models.catalog import GenericArticle
 from tecdoc_client.services.base import AsyncBaseService, BaseService
 from tecdoc_client.utils import build_array_param, split_batch
 
@@ -91,7 +93,8 @@ class ArticleService(BaseService):
         if generic_article_id is not None:
             params["genericArticleId"] = generic_article_id
         result = self._request(
-            "getArticleDirectSearchAllNumbersWithState", params,
+            "getArticleDirectSearchAllNumbersWithState",
+            params,
         )
         return self._map_results(result, ArticleSummary)
 
@@ -309,13 +312,221 @@ class ArticleService(BaseService):
         _optional_int_param(params, "perPage", per_page)
         raw_items, raw_response = self._request_raw(method_name, params)
         return ArticleSearchResult(
-            articles=[
-                ArticleRecord(**{**item, "linkages": [item]})
-                for item in raw_items
-            ],
+            articles=[ArticleRecord(**{**item, "linkages": [item]}) for item in raw_items],
             totalMatchingArticles=raw_response.get("totalMatchingArticles"),
             maxAllowedPage=raw_response.get("maxAllowedPage"),
         )
+
+    # ------------------------------------------------------------------
+    # getLinkedArticles
+    # ------------------------------------------------------------------
+
+    def get_linked_articles(
+        self,
+        article_id: int,
+        *,
+        linking_target_id: int | None = None,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        article_link_id: int | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> ArticleSearchResult:
+        """Get articles linked to the given article.
+
+        Args:
+            article_id: The source article ID.
+            linking_target_id: Optional linking target ID filter.
+            linking_target_type: Linkage target type filter.
+            article_link_id: Optional article link ID filter.
+            page: Optional page number.
+            per_page: Optional results per page.
+
+        Returns:
+            :class:`ArticleSearchResult` with linked article records.
+        """
+        params: dict[str, Any] = {
+            "articleId": article_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "articleLinkId", article_link_id)
+        _optional_int_param(params, "linkingTargetId", linking_target_id)
+        _optional_int_param(params, "page", page)
+        _optional_int_param(params, "perPage", per_page)
+        raw_items, raw_response = self._request_raw("getLinkedArticles", params)
+        return ArticleSearchResult(
+            articles=[ArticleRecord(**item) for item in raw_items],
+            totalMatchingArticles=raw_response.get("totalMatchingArticles"),
+            maxAllowedPage=raw_response.get("maxAllowedPage"),
+        )
+
+    # ------------------------------------------------------------------
+    # getLinkedBrands
+    # ------------------------------------------------------------------
+
+    def get_linked_brands(
+        self,
+        article_id: int,
+        *,
+        linking_target_id: int | None = None,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+    ) -> list[dict[str, Any]]:
+        """Get brands linked to an article.
+
+        Args:
+            article_id: The source article ID.
+            linking_target_id: Optional linking target ID filter.
+            linking_target_type: Linkage target type filter.
+
+        Returns:
+            List of raw dicts with linked brand information.
+        """
+        params: dict[str, Any] = {
+            "articleId": article_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "linkingTargetId", linking_target_id)
+        return self._request("getLinkedBrands", params)
+
+    # ------------------------------------------------------------------
+    # getGenericArticles
+    # ------------------------------------------------------------------
+
+    def get_generic_articles(
+        self,
+        *,
+        assembly_group_node_id: int,
+        linking_target_id: int,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        country: str | None = None,
+    ) -> list[GenericArticle]:
+        """Get generic articles for an assembly group node.
+
+        Args:
+            assembly_group_node_id: The assembly group node ID.
+            linking_target_id: The linkage target ID.
+            linking_target_type: Linkage target type filter.
+            country: Optional country override.
+
+        Returns:
+            List of :class:`GenericArticle` models.
+        """
+        params: dict[str, Any] = {
+            "assemblyGroupNodeId": assembly_group_node_id,
+            "linkingTargetId": linking_target_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_str_param(params, "country", country)
+        result = self._request("getGenericArticles", params)
+        return self._map_results(result, GenericArticle)
+
+    # ------------------------------------------------------------------
+    # getGenericArticlesByManufacturer6
+    # ------------------------------------------------------------------
+
+    def get_generic_articles_by_manufacturer(
+        self,
+        *,
+        assembly_group_node_id: int,
+        manu_id: int,
+        linking_target_id: int,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        country: str | None = None,
+    ) -> list[GenericArticle]:
+        """Get generic articles filtered by manufacturer.
+
+        Args:
+            assembly_group_node_id: The assembly group node ID.
+            manu_id: The manufacturer ID filter.
+            linking_target_id: The linkage target ID.
+            linking_target_type: Linkage target type filter.
+            country: Optional country override.
+
+        Returns:
+            List of :class:`GenericArticle` models.
+        """
+        params: dict[str, Any] = {
+            "assemblyGroupNodeId": assembly_group_node_id,
+            "manuId": manu_id,
+            "linkingTargetId": linking_target_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_str_param(params, "country", country)
+        result = self._request("getGenericArticlesByManufacturer6", params)
+        return self._map_results(result, GenericArticle)
+
+    # ------------------------------------------------------------------
+    # getArticleLinkedAllLinkingTargetsByIds3
+    # ------------------------------------------------------------------
+
+    def get_article_linked_targets_by_ids(
+        self,
+        article_ids: list[int],
+        *,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> ArticleSearchResult:
+        """Get linkage targets for multiple articles by IDs.
+
+        Args:
+            article_ids: List of article IDs.
+            linking_target_type: Linkage target type filter.
+            page: Optional page number.
+            per_page: Optional results per page.
+
+        Returns:
+            :class:`ArticleSearchResult` with linkage records.
+        """
+        params: dict[str, Any] = {
+            "articleIds": build_array_param(article_ids),
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "page", page)
+        _optional_int_param(params, "perPage", per_page)
+        raw_items, raw_response = self._request_raw(
+            "getArticleLinkedAllLinkingTargetsByIds3",
+            params,
+        )
+        return ArticleSearchResult(
+            articles=[ArticleRecord(**{**item, "linkages": [item]}) for item in raw_items],
+            totalMatchingArticles=raw_response.get("totalMatchingArticles"),
+            maxAllowedPage=raw_response.get("maxAllowedPage"),
+        )
+
+    # ------------------------------------------------------------------
+    # getArticleLinkedAllLinkingTargetManufacturer
+    # ------------------------------------------------------------------
+
+    def get_article_linked_manufacturers(
+        self,
+        *,
+        article_id: int,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        article_link_id: int | None = None,
+        country: str | None = None,
+    ) -> list[ArticleManufacturerLink]:
+        """Get linked manufacturers for an article.
+
+        Args:
+            article_id: The article ID.
+            linking_target_type: Linkage target type filter.
+            article_link_id: Optional article link ID filter.
+            country: Optional country override.
+
+        Returns:
+            List of :class:`ArticleManufacturerLink` models.
+        """
+        params: dict[str, Any] = {
+            "articleId": article_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "articleLinkId", article_link_id)
+        _optional_str_param(params, "country", country)
+        result = self._request(
+            "getArticleLinkedAllLinkingTargetManufacturer",
+            params,
+        )
+        return self._map_results(result, ArticleManufacturerLink)
 
 
 # ---------------------------------------------------------------------------
@@ -361,7 +572,8 @@ class AsyncArticleService(AsyncBaseService):
         if generic_article_id is not None:
             params["genericArticleId"] = generic_article_id
         result = await self._request(
-            "getArticleDirectSearchAllNumbersWithState", params,
+            "getArticleDirectSearchAllNumbersWithState",
+            params,
         )
         return self._map_results(result, ArticleSummary)
 
@@ -568,10 +780,156 @@ class AsyncArticleService(AsyncBaseService):
         _optional_int_param(params, "perPage", per_page)
         raw_items, raw_response = await self._request_raw(method_name, params)
         return ArticleSearchResult(
-            articles=[
-                ArticleRecord(**{**item, "linkages": [item]})
-                for item in raw_items
-            ],
+            articles=[ArticleRecord(**{**item, "linkages": [item]}) for item in raw_items],
             totalMatchingArticles=raw_response.get("totalMatchingArticles"),
             maxAllowedPage=raw_response.get("maxAllowedPage"),
         )
+
+    # ------------------------------------------------------------------
+    # getLinkedArticles
+    # ------------------------------------------------------------------
+
+    async def get_linked_articles(
+        self,
+        article_id: int,
+        *,
+        linking_target_id: int | None = None,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        article_link_id: int | None = None,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> ArticleSearchResult:
+        """Get articles linked to the given article (async)."""
+        params: dict[str, Any] = {
+            "articleId": article_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "articleLinkId", article_link_id)
+        _optional_int_param(params, "linkingTargetId", linking_target_id)
+        _optional_int_param(params, "page", page)
+        _optional_int_param(params, "perPage", per_page)
+        raw_items, raw_response = await self._request_raw("getLinkedArticles", params)
+        return ArticleSearchResult(
+            articles=[ArticleRecord(**item) for item in raw_items],
+            totalMatchingArticles=raw_response.get("totalMatchingArticles"),
+            maxAllowedPage=raw_response.get("maxAllowedPage"),
+        )
+
+    # ------------------------------------------------------------------
+    # getLinkedBrands
+    # ------------------------------------------------------------------
+
+    async def get_linked_brands(
+        self,
+        article_id: int,
+        *,
+        linking_target_id: int | None = None,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+    ) -> list[dict[str, Any]]:
+        """Get brands linked to an article (async)."""
+        params: dict[str, Any] = {
+            "articleId": article_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "linkingTargetId", linking_target_id)
+        return await self._request("getLinkedBrands", params)
+
+    # ------------------------------------------------------------------
+    # getGenericArticles
+    # ------------------------------------------------------------------
+
+    async def get_generic_articles(
+        self,
+        *,
+        assembly_group_node_id: int,
+        linking_target_id: int,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        country: str | None = None,
+    ) -> list[GenericArticle]:
+        """Get generic articles for an assembly group node (async)."""
+        params: dict[str, Any] = {
+            "assemblyGroupNodeId": assembly_group_node_id,
+            "linkingTargetId": linking_target_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_str_param(params, "country", country)
+        result = await self._request("getGenericArticles", params)
+        return self._map_results(result, GenericArticle)
+
+    # ------------------------------------------------------------------
+    # getGenericArticlesByManufacturer6
+    # ------------------------------------------------------------------
+
+    async def get_generic_articles_by_manufacturer(
+        self,
+        *,
+        assembly_group_node_id: int,
+        manu_id: int,
+        linking_target_id: int,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        country: str | None = None,
+    ) -> list[GenericArticle]:
+        """Get generic articles filtered by manufacturer (async)."""
+        params: dict[str, Any] = {
+            "assemblyGroupNodeId": assembly_group_node_id,
+            "manuId": manu_id,
+            "linkingTargetId": linking_target_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_str_param(params, "country", country)
+        result = await self._request("getGenericArticlesByManufacturer6", params)
+        return self._map_results(result, GenericArticle)
+
+    # ------------------------------------------------------------------
+    # getArticleLinkedAllLinkingTargetsByIds3
+    # ------------------------------------------------------------------
+
+    async def get_article_linked_targets_by_ids(
+        self,
+        article_ids: list[int],
+        *,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        page: int | None = None,
+        per_page: int | None = None,
+    ) -> ArticleSearchResult:
+        """Get linkage targets for multiple articles by IDs (async)."""
+        params: dict[str, Any] = {
+            "articleIds": build_array_param(article_ids),
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "page", page)
+        _optional_int_param(params, "perPage", per_page)
+        raw_items, raw_response = await self._request_raw(
+            "getArticleLinkedAllLinkingTargetsByIds3",
+            params,
+        )
+        return ArticleSearchResult(
+            articles=[ArticleRecord(**{**item, "linkages": [item]}) for item in raw_items],
+            totalMatchingArticles=raw_response.get("totalMatchingArticles"),
+            maxAllowedPage=raw_response.get("maxAllowedPage"),
+        )
+
+    # ------------------------------------------------------------------
+    # getArticleLinkedAllLinkingTargetManufacturer
+    # ------------------------------------------------------------------
+
+    async def get_article_linked_manufacturers(
+        self,
+        *,
+        article_id: int,
+        linking_target_type: LinkageTargetType = LinkageTargetType.PC_LCV,
+        article_link_id: int | None = None,
+        country: str | None = None,
+    ) -> list[ArticleManufacturerLink]:
+        """Get linked manufacturers for an article (async)."""
+        params: dict[str, Any] = {
+            "articleId": article_id,
+            "linkingTargetType": linking_target_type.value,
+        }
+        _optional_int_param(params, "articleLinkId", article_link_id)
+        _optional_str_param(params, "country", country)
+        result = await self._request(
+            "getArticleLinkedAllLinkingTargetManufacturer",
+            params,
+        )
+        return self._map_results(result, ArticleManufacturerLink)

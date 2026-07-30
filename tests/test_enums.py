@@ -26,29 +26,24 @@ class TestLinkageTargetType:
     def test_all_twelve_members_present(self) -> None:
         """Verify all 12 expected enum names exist and are accessible."""
         for name in self._ALL_MEMBERS:
-            assert hasattr(LinkageTargetType, name), (
-                f"LinkageTargetType.{name} missing"
-            )
+            assert hasattr(LinkageTargetType, name), f"LinkageTargetType.{name} missing"
 
     def test_wire_values_match(self) -> None:
         """Verify each member maps to the correct single-character wire value."""
         for name, expected_value in self._ALL_MEMBERS.items():
             member = getattr(LinkageTargetType, name)
             assert member.value == expected_value, (
-                f"LinkageTargetType.{name} expected {expected_value!r}, "
-                f"got {member.value!r}"
+                f"LinkageTargetType.{name} expected {expected_value!r}, got {member.value!r}"
             )
 
     def test_all_wire_letters_are_single_char(self) -> None:
         """Every enum value should be a single uppercase character."""
         for member in LinkageTargetType:
             assert len(member.value) == 1, (
-                f"LinkageTargetType.{member.name} value is not a single char: "
-                f"{member.value!r}"
+                f"LinkageTargetType.{member.name} value is not a single char: {member.value!r}"
             )
             assert member.value.isupper(), (
-                f"LinkageTargetType.{member.name} value is not uppercase: "
-                f"{member.value!r}"
+                f"LinkageTargetType.{member.name} value is not uppercase: {member.value!r}"
             )
 
     def test_new_commercial_bus_trailer_hgv_present(self) -> None:
@@ -62,9 +57,7 @@ class TestLinkageTargetType:
         """Verify HC, BUS, TRAILER, HGV are distinct members from pre-existing ones."""
         new_names = {"HC", "BUS", "TRAILER", "HGV"}
         for name in new_names:
-            assert hasattr(LinkageTargetType, name), (
-                f"LinkageTargetType.{name} missing"
-            )
+            assert hasattr(LinkageTargetType, name), f"LinkageTargetType.{name} missing"
         for member in LinkageTargetType:
             if member.name in new_names:
                 assert member.value not in ("P", "L", "O", "A", "M", "K", "U"), (

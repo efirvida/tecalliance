@@ -31,7 +31,9 @@ class TestGetVehicleDataByVin:
     VIN = "WBA3A5C52DF341644"
 
     def test_returns_vin_details(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={
@@ -69,7 +71,9 @@ class TestGetVehicleDataByVin:
         assert result.vin == self.VIN
 
     def test_sends_vin_parameter(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -83,7 +87,9 @@ class TestGetVehicleDataByVin:
         assert body["getVehicleDataByVINExt"]["vin"] == self.VIN
 
     def test_with_optional_filters(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -106,7 +112,9 @@ class TestGetVehicleDataByVin:
         assert inner["countryGroupFlag"] is True
 
     def test_minimal_params_excludes_none(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         """None optional params should NOT appear in the request body.
 
@@ -128,7 +136,9 @@ class TestGetVehicleDataByVin:
         assert "countryGroupFlag" not in inner
 
     def test_empty_response_returns_empty_vin_details(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -143,7 +153,9 @@ class TestGetVehicleDataByVin:
         assert result.vin is None
 
     def test_api_error_body_status(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             status_code=200,
@@ -156,7 +168,9 @@ class TestGetVehicleDataByVin:
             svc.get_vehicle_data_by_vin(self.VIN)
 
     def test_auth_error(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 
@@ -175,7 +189,9 @@ class TestGetPartsByVin:
     VIN = "WBA3A5C52DF341644"
 
     def test_returns_list_of_vin_parts(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={
@@ -222,7 +238,9 @@ class TestGetPartsByVin:
         assert result[1].article_number == "13718507320"
 
     def test_sends_vin_parameter(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -236,7 +254,9 @@ class TestGetPartsByVin:
         assert body["getPartsByVINExt"]["vin"] == self.VIN
 
     def test_with_optional_filters(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -259,7 +279,9 @@ class TestGetPartsByVin:
         assert inner["countryGroupFlag"] is True
 
     def test_empty_response(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -271,7 +293,9 @@ class TestGetPartsByVin:
         assert result == []
 
     def test_auth_error(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 
@@ -291,7 +315,9 @@ class TestAsyncGetVehicleDataByVin:
 
     @pytest.mark.asyncio
     async def test_returns_vin_details(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={
@@ -321,7 +347,9 @@ class TestAsyncGetVehicleDataByVin:
 
     @pytest.mark.asyncio
     async def test_empty_response(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -336,7 +364,9 @@ class TestAsyncGetVehicleDataByVin:
 
     @pytest.mark.asyncio
     async def test_auth_error(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 
@@ -355,7 +385,9 @@ class TestAsyncGetPartsByVin:
 
     @pytest.mark.asyncio
     async def test_returns_list_of_vin_parts(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={
@@ -387,7 +419,9 @@ class TestAsyncGetPartsByVin:
 
     @pytest.mark.asyncio
     async def test_empty_response(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
@@ -400,7 +434,9 @@ class TestAsyncGetPartsByVin:
 
     @pytest.mark.asyncio
     async def test_auth_error(
-        self, httpx_mock: Any, vin_svc_kwargs: dict[str, Any],
+        self,
+        httpx_mock: Any,
+        vin_svc_kwargs: dict[str, Any],
     ) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 

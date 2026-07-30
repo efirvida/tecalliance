@@ -91,9 +91,7 @@ class BaseService:
         self.timeout = timeout
         self.max_retries = max_retries
 
-        transport = (
-            httpx.HTTPTransport(retries=max_retries) if max_retries > 0 else None
-        )
+        transport = httpx.HTTPTransport(retries=max_retries) if max_retries > 0 else None
         self._client = httpx.Client(
             headers={"X-API-Key": api_key},
             timeout=httpx.Timeout(timeout),
@@ -124,7 +122,9 @@ class BaseService:
         return params
 
     def _request(
-        self, method_name: str, params: dict[str, Any] | None = None,
+        self,
+        method_name: str,
+        params: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Send a POST request to the API and normalize the response.
 
@@ -164,8 +164,7 @@ class BaseService:
                 else self.api_key
             )
             raise TecdocAuthError(
-                f"Authentication failed (HTTP {response.status_code}). "
-                f"Key prefix: {key_prefix}...",
+                f"Authentication failed (HTTP {response.status_code}). Key prefix: {key_prefix}...",
             )
 
         # 5xx after retries exhausted
@@ -194,7 +193,9 @@ class BaseService:
         return normalize_response(data)
 
     def _request_raw(
-        self, method_name: str, params: dict[str, Any] | None = None,
+        self,
+        method_name: str,
+        params: dict[str, Any] | None = None,
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """Send a POST request and return both normalized data and raw response.
 
@@ -230,8 +231,7 @@ class BaseService:
                 else self.api_key
             )
             raise TecdocAuthError(
-                f"Authentication failed (HTTP {response.status_code}). "
-                f"Key prefix: {key_prefix}...",
+                f"Authentication failed (HTTP {response.status_code}). Key prefix: {key_prefix}...",
             )
 
         if response.status_code >= _HTTP_STATUS_SERVER_ERROR:
@@ -256,7 +256,9 @@ class BaseService:
         return normalize_response(data), data
 
     def _map_results(
-        self, result: list[dict[str, Any]], model_cls: type,
+        self,
+        result: list[dict[str, Any]],
+        model_cls: type,
     ) -> list[Any]:
         """Parse a list of dicts into a list of Pydantic model instances.
 
@@ -314,11 +316,7 @@ class AsyncBaseService:
         self.timeout = timeout
         self.max_retries = max_retries
 
-        transport = (
-            httpx.AsyncHTTPTransport(retries=max_retries)
-            if max_retries > 0
-            else None
-        )
+        transport = httpx.AsyncHTTPTransport(retries=max_retries) if max_retries > 0 else None
         self._client = httpx.AsyncClient(
             headers={"X-API-Key": api_key},
             timeout=httpx.Timeout(timeout),
@@ -342,7 +340,9 @@ class AsyncBaseService:
         return params
 
     async def _request(
-        self, method_name: str, params: dict[str, Any] | None = None,
+        self,
+        method_name: str,
+        params: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Send an async POST request to the API and normalize the response.
 
@@ -381,8 +381,7 @@ class AsyncBaseService:
                 else self.api_key
             )
             raise TecdocAuthError(
-                f"Authentication failed (HTTP {response.status_code}). "
-                f"Key prefix: {key_prefix}...",
+                f"Authentication failed (HTTP {response.status_code}). Key prefix: {key_prefix}...",
             )
 
         if response.status_code >= _HTTP_STATUS_SERVER_ERROR:
@@ -407,7 +406,9 @@ class AsyncBaseService:
         return normalize_response(data)
 
     async def _request_raw(
-        self, method_name: str, params: dict[str, Any] | None = None,
+        self,
+        method_name: str,
+        params: dict[str, Any] | None = None,
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """Send an async POST request and return both normalized data and raw response.
 
@@ -436,8 +437,7 @@ class AsyncBaseService:
                 else self.api_key
             )
             raise TecdocAuthError(
-                f"Authentication failed (HTTP {response.status_code}). "
-                f"Key prefix: {key_prefix}...",
+                f"Authentication failed (HTTP {response.status_code}). Key prefix: {key_prefix}...",
             )
 
         if response.status_code >= _HTTP_STATUS_SERVER_ERROR:
@@ -462,7 +462,9 @@ class AsyncBaseService:
         return normalize_response(data), data
 
     def _map_results(
-        self, result: list[dict[str, Any]], model_cls: type,
+        self,
+        result: list[dict[str, Any]],
+        model_cls: type,
     ) -> list[Any]:
         """Parse a list of dicts into a list of Pydantic model instances.
 

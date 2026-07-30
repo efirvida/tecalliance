@@ -9,7 +9,9 @@ from tecdoc_client.services.base import AsyncBaseService, BaseService
 
 
 def _optional_str_param(
-    params: dict[str, Any], key: str, value: str | None,
+    params: dict[str, Any],
+    key: str,
+    value: str | None,
 ) -> None:
     """Set a camelCase key in *params* when *value* is not ``None``."""
     if value is not None:
@@ -17,7 +19,9 @@ def _optional_str_param(
 
 
 def _optional_int_param(
-    params: dict[str, Any], key: str, value: int | None,
+    params: dict[str, Any],
+    key: str,
+    value: int | None,
 ) -> None:
     """Set a camelCase key in *params* when *value* is not ``None``."""
     if value is not None:

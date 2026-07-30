@@ -87,9 +87,7 @@ class TestBuildArrayParam:
 class TestBaseServiceTransport:
     """Integration tests for the sync BaseService using httpx_mock."""
 
-    def test_auth_header_sent_on_every_request(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_auth_header_sent_on_every_request(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": [{"id": 1}]}, "status": 200},
         )
@@ -101,9 +99,7 @@ class TestBaseServiceTransport:
         request = httpx_mock.get_request()
         assert request.headers["X-API-Key"] == base_service_kwargs["api_key"]
 
-    def test_request_body_contains_operation_name(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_request_body_contains_operation_name(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -116,9 +112,7 @@ class TestBaseServiceTransport:
         assert "getManufacturers" in body
         assert body["getManufacturers"]["manuId"] == 14
 
-    def test_401_raises_auth_error(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_401_raises_auth_error(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             status_code=401,
             json={"status": 401, "statusText": "Unauthorized"},
@@ -129,9 +123,7 @@ class TestBaseServiceTransport:
         with pytest.raises(TecdocAuthError, match="Authentication failed"):
             service._request("getVersion")
 
-    def test_403_raises_auth_error_with_key_prefix(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_403_raises_auth_error_with_key_prefix(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             status_code=403,
             json={"status": 403, "statusText": "Forbidden"},
@@ -155,9 +147,7 @@ class TestBaseServiceTransport:
         with pytest.raises(TecdocAPIError, match="Server error after retries"):
             service._request("getVersion")
 
-    def test_body_status_non_200_raises_api_error(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_body_status_non_200_raises_api_error(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             status_code=200,
             json={"status": 400, "statusText": "Invalid provider"},
@@ -168,9 +158,7 @@ class TestBaseServiceTransport:
         with pytest.raises(TecdocAPIError, match="Invalid provider"):
             service._request("getManufacturers")
 
-    def test_default_params_injected(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_default_params_injected(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": [{"id": 1}]}, "status": 200},
         )
@@ -187,9 +175,7 @@ class TestBaseServiceTransport:
         assert inner["manuId"] == 14
         assert "articleCountry" in inner  # default injected
 
-    def test_caller_params_override_defaults(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_caller_params_override_defaults(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -202,9 +188,7 @@ class TestBaseServiceTransport:
         # Caller param wins over default
         assert body["getManufacturers"]["lang"] == "fr"
 
-    def test_success_round_trip_pattern_a(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_success_round_trip_pattern_a(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={
                 "data": {
@@ -224,9 +208,7 @@ class TestBaseServiceTransport:
         assert result[0]["manuId"] == 14
         assert result[1]["manuName"] == "Audi"
 
-    def test_success_round_trip_pattern_b(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_success_round_trip_pattern_b(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={
                 "articles": [
@@ -244,9 +226,7 @@ class TestBaseServiceTransport:
         assert len(result) == 2
         assert result[0]["articleNumber"] == "ABC"
 
-    def test_context_manager(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    def test_context_manager(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": []}, "status": 200},
         )
@@ -261,9 +241,7 @@ class TestAsyncBaseServiceTransport:
     """Integration tests for the async BaseService using httpx_mock."""
 
     @pytest.mark.asyncio
-    async def test_auth_header_sent_async(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    async def test_auth_header_sent_async(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": [{"id": 1}]}, "status": 200},
         )
@@ -276,9 +254,7 @@ class TestAsyncBaseServiceTransport:
         assert request.headers["X-API-Key"] == base_service_kwargs["api_key"]
 
     @pytest.mark.asyncio
-    async def test_401_raises_auth_error_async(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    async def test_401_raises_auth_error_async(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(status_code=401, json={"status": 401})
 
         async with AsyncBaseService(**base_service_kwargs) as service:
@@ -286,9 +262,7 @@ class TestAsyncBaseServiceTransport:
                 await service._request("getVersion")
 
     @pytest.mark.asyncio
-    async def test_body_status_non_200_async(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    async def test_body_status_non_200_async(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             status_code=200,
             json={"status": 400, "statusText": "Invalid parameter"},
@@ -299,16 +273,12 @@ class TestAsyncBaseServiceTransport:
                 await service._request("getManufacturers")
 
     @pytest.mark.asyncio
-    async def test_default_params_async(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    async def test_default_params_async(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={"data": {"array": [{"id": 1}]}, "status": 200},
         )
 
-        async with AsyncBaseService(
-            **base_service_kwargs, lang="fr"
-        ) as service:
+        async with AsyncBaseService(**base_service_kwargs, lang="fr") as service:
             await service._request("getManufacturers")
 
         request = httpx_mock.get_request()
@@ -316,9 +286,7 @@ class TestAsyncBaseServiceTransport:
         assert body["getManufacturers"]["lang"] == "fr"
 
     @pytest.mark.asyncio
-    async def test_500_raises_api_error_async(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    async def test_500_raises_api_error_async(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             status_code=500,
             json={"status": 500, "statusText": "Server error"},
@@ -329,9 +297,7 @@ class TestAsyncBaseServiceTransport:
                 await service._request("getVersion")
 
     @pytest.mark.asyncio
-    async def test_success_pattern_a_async(
-        self, httpx_mock, base_service_kwargs
-    ) -> None:
+    async def test_success_pattern_a_async(self, httpx_mock, base_service_kwargs) -> None:
         httpx_mock.add_response(
             json={
                 "data": {"array": [{"manuId": 14, "manuName": "BMW"}]},

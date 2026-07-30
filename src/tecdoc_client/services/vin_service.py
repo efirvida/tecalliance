@@ -1,6 +1,5 @@
 """VIN-based vehicle lookup — decode VIN to vehicle data and OE parts."""
 
-
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -10,7 +9,9 @@ from tecdoc_client.services.base import AsyncBaseService, BaseService
 
 
 def _optional_str_param(
-    params: dict[str, Any], key: str, value: str | None,
+    params: dict[str, Any],
+    key: str,
+    value: str | None,
 ) -> None:
     """Set a camelCase key in *params* when *value* is not ``None``."""
     if value is not None:
@@ -18,7 +19,10 @@ def _optional_str_param(
 
 
 def _optional_bool_param(
-    params: dict[str, Any], key: str, *, value: bool | None,
+    params: dict[str, Any],
+    key: str,
+    *,
+    value: bool | None,
 ) -> None:
     """Set a camelCase key in *params* when *value* is not ``None``."""
     if value is not None:
@@ -26,7 +30,8 @@ def _optional_bool_param(
 
 
 def _set_favoured_list(
-    params: dict[str, Any], favoured_list: FavoredList | None,
+    params: dict[str, Any],
+    favoured_list: FavoredList | None,
 ) -> None:
     """Add ``favouredList`` to *params* when not ``None``.
 
@@ -70,11 +75,24 @@ class VinService(BaseService):
         _optional_bool_param(params, "countryGroupFlag", value=country_group_flag)
         raw_items, _ = self._request_raw("getVehicleDataByVINExt", params)
         parsed: list[VinDetails] = self._map_results(raw_items, VinDetails)
-        return parsed[0] if parsed else VinDetails(
-            carId=None, manuId=None, manuName=None, modelId=None,
-            modelName=None, typeNumber=None, yearOfConstruction=None,
-            motorType=None, fuelTypeName=None, powerHp=None, powerKw=None,
-            cylinderCapacity=None, vin=None,
+        return (
+            parsed[0]
+            if parsed
+            else VinDetails(
+                carId=None,
+                manuId=None,
+                manuName=None,
+                modelId=None,
+                modelName=None,
+                typeNumber=None,
+                yearOfConstruction=None,
+                motorType=None,
+                fuelTypeName=None,
+                powerHp=None,
+                powerKw=None,
+                cylinderCapacity=None,
+                vin=None,
+            )
         )
 
     # ------------------------------------------------------------------
@@ -143,11 +161,24 @@ class AsyncVinService(AsyncBaseService):
         _optional_bool_param(params, "countryGroupFlag", value=country_group_flag)
         raw_items, _ = await self._request_raw("getVehicleDataByVINExt", params)
         parsed: list[VinDetails] = self._map_results(raw_items, VinDetails)
-        return parsed[0] if parsed else VinDetails(
-            carId=None, manuId=None, manuName=None, modelId=None,
-            modelName=None, typeNumber=None, yearOfConstruction=None,
-            motorType=None, fuelTypeName=None, powerHp=None, powerKw=None,
-            cylinderCapacity=None, vin=None,
+        return (
+            parsed[0]
+            if parsed
+            else VinDetails(
+                carId=None,
+                manuId=None,
+                manuName=None,
+                modelId=None,
+                modelName=None,
+                typeNumber=None,
+                yearOfConstruction=None,
+                motorType=None,
+                fuelTypeName=None,
+                powerHp=None,
+                powerKw=None,
+                cylinderCapacity=None,
+                vin=None,
+            )
         )
 
     # ------------------------------------------------------------------

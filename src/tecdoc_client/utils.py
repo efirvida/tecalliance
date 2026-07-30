@@ -25,11 +25,7 @@ def normalize_response(response: dict[str, Any]) -> list[dict[str, Any]]:
         TecdocAPIError: If neither Pattern A nor Pattern B is recognized.
     """
     # Pattern A: {"data": {"array": [...]}}
-    if (
-        "data" in response
-        and isinstance(response["data"], dict)
-        and "array" in response["data"]
-    ):
+    if "data" in response and isinstance(response["data"], dict) and "array" in response["data"]:
         array = response["data"]["array"]
         if isinstance(array, list):
             return array
